@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="sr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartSaver Dashboard</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+          <div>
+            <h1>SmartSaver • Dashboard</h1>
+            <p>Pregled priliva i odliva (demo, bez čuvanja podataka)</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="btnReset">
+            <i class="fa-solid fa-rotate-left"></i>
+            Reset filtera
+          </button>
+          <button class="btn btn-primary" id="btnAdd">
+            <i class="fa-solid fa-plus"></i>
+            Novi priliv / trošak
+          </button>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="card">
+          <div class="icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+          <div>
+            <h3>Ukupan priliv</h3>
+            <div class="value good" id="sumIncome">0 RSD</div>
+            <div class="muted" id="sumIncomeHint">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+          <div>
+            <h3>Ukupan odliv</h3>
+            <div class="value bad" id="sumExpense">0 RSD</div>
+            <div class="muted" id="sumExpenseHint">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="icon"><i class="fa-solid fa-scale-balanced"></i></div>
+          <div>
+            <h3>Saldo</h3>
+            <div class="value" id="sumNet">0 RSD</div>
+            <div class="muted" id="sumNetHint">Priliv − Odliv</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="filters">
+          <div>
+            <label for="q">Pretraga (opis / kategorija)</label>
+            <input
+              class="input"
+              id="q"
+              type="text"
+              placeholder="npr. plata, kirija, hrana..."
+            />
+          </div>
+
+          <div>
+            <label for="type">Tip</label>
+            <select id="type">
+              <option value="all">Sve</option>
+              <option value="income">Prilivi</option>
+              <option value="expense">Troškovi</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cat">Kategorija</label>
+            <select id="cat">
+              <option value="all">Sve kategorije</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="from">Od datuma</label>
+            <input class="input" id="from" type="date" />
+          </div>
+
+          <div>
+            <label for="to">Do datuma</label>
+            <input class="input" id="to" type="date" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tip</th>
+                <th>Kategorija</th>
+                <th>Opis</th>
+                <th>Datum</th>
+                <th class="th-right">Iznos</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <div id="countInfo">0 stavki</div>
+          <div class="muted">
+            Napomena: novo unete stavke se ne čuvaju nakon osvežavanja stranice.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal-backdrop"
+      id="modalBackdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="modalTitle">Dodaj novi priliv / trošak</h2>
+          <button class="icon-btn" id="btnClose" aria-label="Zatvori">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="form-grid">
+            <div>
+              <label for="mType">Tip</label>
+              <select id="mType">
+                <option value="income">Priliv</option>
+                <option value="expense">Trošak</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="mCategory">Kategorija</label>
+              <select id="mCategory"></select>
+            </div>
+
+            <div class="span-2">
+              <label for="mDesc">Opis</label>
+              <input
+                class="input"
+                id="mDesc"
+                type="text"
+                placeholder="npr. plata, namirnice, renta..."
+                maxlength="80"
+              />
+            </div>
+
+            <div>
+              <label for="mDate">Datum</label>
+              <input class="input" id="mDate" type="date" />
+            </div>
+
+            <div>
+              <label for="mAmount">Iznos (RSD)</label>
+              <input
+                class="input"
+                id="mAmount"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="npr. 2500"
+              />
+            </div>
+          </div>
+
+          <p class="help">Ova demo verzija ne čuva podatke nakon refresh-a.</p>
+
+          <div class="error" id="formError"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn" id="btnCancel">Otkaži</button>
+          <button class="btn btn-primary" id="btnSave">
+            <i class="fa-solid fa-check"></i>
+            Sačuvaj
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
